@@ -813,7 +813,7 @@ function draw(){
     } else if(roomEvent.type==='altar'){
       ctx.fillStyle = roomEvent.used ? '#4c1d95' : '#a855f7';
       ctx.fillRect(roomEvent.x-14, roomEvent.y, 28, 56);
-      ctx.fillStyle='#e879f9'; ctx.fillText(roomEvent.used?'АКТИВЕН':'⚠️ АЛТАРЬ (+30%💎)', roomEvent.x, roomEvent.y-10);
+      ctx.fillStyle='#e879f9'; ctx.fillText(roomEvent.used?'АКТИВЕН':'⚠️ ПРЫГНИ У АЛТАРЯ (+30%💎)', roomEvent.x, roomEvent.y-10);
     }
   }
 
