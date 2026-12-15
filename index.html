@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Игровой Центр</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
   body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:14px}
@@ -19,7 +19,6 @@
   .g-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(16,185,129,0.2);color:#34d399;font-weight:700}
   .badge.new{background:rgba(56,189,248,0.2);color:#38bdf8}
-  .badge.dead{background:rgba(244,63,94,0.2);color:#fb7185}
   .g-desc{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.35}
   .g-stat{background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.12);border-radius:10px;padding:8px 10px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
   .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;transition:.12s}
@@ -67,12 +66,12 @@
     <div class="g-top">
       <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#38bdf8,#ff007f);box-shadow:0 0 18px rgba(255,0,127,0.35)">🥷</div>
       <div class="g-info">
-        <div class="g-title">Кибер-Клинок <span class="badge dead">ЗАБРОШЕН</span></div>
-        <div class="g-desc">Динамичный рогалик-платформер про киберпанк-ниндзя с катаной, рывками и прокачкой.</div>
+        <div class="g-title">Кибер-Клинок <span class="badge new">v2.0</span></div>
+        <div class="g-desc">Экшн-рогалик в стиле Mr. Autofire: закрытые арены, 4 вида оружия, 6 скинов и авто-атака волнами.</div>
       </div>
     </div>
     <div class="g-stat" id="ninjaStat">
-      <span>Рекорд: <b>1 этаж</b></span>
+      <span>Рекорд: <b>1 комн.</b></span>
       <span style="color:#fbbf24">0 💎</span>
     </div>
     <button class="play-btn" style="background:linear-gradient(135deg,#f43f5e,#ec4899)" onclick="openGame('ninja.html')">⚔️ Играть в Кибер-Клинок</button>
@@ -122,7 +121,7 @@ function openGame(url){
     let ns=JSON.parse(localStorage.getItem('cyberNinjaSave'));
     if(ns){
       document.getElementById('ninjaStat').innerHTML =
-        `<span>Рекорд: <b>${ns.best||1} этаж</b></span>` +
+        `<span>Рекорд: <b>${ns.best||1} комн.</b></span>` +
         `<span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
     }
   }catch(e){}
