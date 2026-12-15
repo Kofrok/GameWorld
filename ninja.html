@@ -728,9 +728,10 @@ function update(){
     if(dist < 26){runGems++; drops.splice(i,1); beep(920,0.06,'sine',0.02);}
   }
 
-  if(roomEvent){
-    let px = p.x+p.w/2;
-    if(roomEvent.type==='shop'){
+   if(roomEvent){
+    let px = p.x+p.w/2, py = p.y+p.h;
+    let sameFloor = Math.abs(py - (roomEvent.y + 56)) < 48;
+    if(roomEvent.type==='shop' && sameFloor){
       if(!roomEvent.b1 && Math.abs(px-roomEvent.x1)<28 && runGems>=roomEvent.hCost){
         runGems -= roomEvent.hCost; roomEvent.b1=true;
         p.hp = Math.min(p.maxHp, p.hp+45);
@@ -740,7 +741,7 @@ function update(){
         runGems -= roomEvent.pCost; roomEvent.b2=true;
         beep(820,0.2,'triangle'); openPerkSelect(true);
       }
-    } else if(roomEvent.type==='altar' && !roomEvent.used && Math.abs(px-roomEvent.x)<30){
+    } else if(roomEvent.type==='altar' && !roomEvent.used && sameFloor && Math.abs(px-roomEvent.x)<32 && p.vy < -1){
       roomEvent.used = true; curseBonus += 0.30;
       shake = 7; beep(180,0.25,'sawtooth',0.05);
       addParts(roomEvent.x, roomEvent.y, '#a855f7', 20, 5);
