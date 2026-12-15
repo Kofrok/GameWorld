@@ -943,9 +943,24 @@ function draw(){
   ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
   texts.forEach(t=>{ctx.fillStyle=t.col; ctx.fillText(t.txt,t.x,t.y);});
 
-  ctx.restore();
-  requestAnimationFrame(()=>{update(); draw();});
+    ctx.restore();
 }
+
+let lastFrameT = 0, simAccum = 0;
+function loop(now){
+  if(!lastFrameT) lastFrameT = now;
+  let dt = Math.min(100, now - lastFrameT);
+  lastFrameT = now;
+  simAccum += dt;
+  const STEP = 1000 / 60;
+  while(simAccum >= STEP){
+    update();
+    simAccum -= STEP;
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+
 function updateHud(){
   document.getElementById('hpBar').style.width = (p.hp/p.maxHp*100)+'%';
   document.getElementById('hpTxt').innerText = Math.ceil(p.hp);
