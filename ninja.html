@@ -537,6 +537,7 @@ function update(){
       triggerAutoSlash(p.aimAng, near.d);
     }
   }
+
   for(let i=swordWaves.length-1;i>=0;i--){
     let w=swordWaves[i];
     w.x += w.vx; w.y += w.vy; w.life--;
@@ -573,7 +574,6 @@ function update(){
 
     if(hitWall || (hitEnemy && !w.pierce) || w.life<=0) swordWaves.splice(i,1);
   }
-
   let gY = H - 72;
   let altarMult = (roomEvent && roomEvent.type==='altar' && roomEvent.used) ? 1.3 : 1;
 
@@ -728,24 +728,27 @@ function update(){
     if(dist < 26){runGems++; drops.splice(i,1); beep(920,0.06,'sine',0.02);}
   }
 
-   if(roomEvent){
+  if(roomEvent){
     let px = p.x+p.w/2, py = p.y+p.h;
-    let sameFloor = Math.abs(py - (roomEvent.y + 56)) < 48;
-    if(roomEvent.type==='shop' && sameFloor){
-      if(!roomEvent.b1 && Math.abs(px-roomEvent.x1)<28 && runGems>=roomEvent.hCost){
+    let sameFloor = Math.abs(py - gY) < 42;
+    let jumped = (p.vy < -1);
+    if(roomEvent.type==='shop' && sameFloor && jumped){
+      if(!roomEvent.b1 && Math.abs(px-roomEvent.x1)<32 && runGems>=roomEvent.hCost){
         runGems -= roomEvent.hCost; roomEvent.b1=true;
         p.hp = Math.min(p.maxHp, p.hp+45);
-        beep(720,0.15); addText(roomEvent.x1, roomEvent.y-15, '+45 HP!', '#34d399');
+        beep(720,0.15); addParts(roomEvent.x1, roomEvent.y, '#34d399', 16, 4);
+        addText(roomEvent.x1, roomEvent.y-25, '+45 HP!', '#34d399');
       }
-      if(!roomEvent.b2 && Math.abs(px-roomEvent.x2)<28 && runGems>=roomEvent.pCost){
+      if(!roomEvent.b2 && Math.abs(px-roomEvent.x2)<32 && runGems>=roomEvent.pCost){
         runGems -= roomEvent.pCost; roomEvent.b2=true;
-        beep(820,0.2,'triangle'); openPerkSelect(true);
+        beep(820,0.2,'triangle'); addParts(roomEvent.x2, roomEvent.y, '#38bdf8', 16, 4);
+        openPerkSelect(true);
       }
-    } else if(roomEvent.type==='altar' && !roomEvent.used && sameFloor && Math.abs(px-roomEvent.x)<32 && p.vy < -1){
+    } else if(roomEvent.type==='altar' && !roomEvent.used && sameFloor && jumped && Math.abs(px-roomEvent.x)<34){
       roomEvent.used = true; curseBonus += 0.30;
       shake = 7; beep(180,0.25,'sawtooth',0.05);
-      addParts(roomEvent.x, roomEvent.y, '#a855f7', 20, 5);
-      addText(roomEvent.x, roomEvent.y-20, '⚠️ +30% 💎 (Враги быстрее!)', '#c084fc');
+      addParts(roomEvent.x, roomEvent.y, '#a855f7', 24, 5);
+      addText(roomEvent.x, roomEvent.y-26, '⚠️ +30% 💎 (Враги быстрее!)', '#c084fc');
     }
   }
 
@@ -801,19 +804,42 @@ function draw(){
   });
 
   if(roomEvent){
-    ctx.textAlign='center'; ctx.font='bold 11px sans-serif';
+    let px = p.x+p.w/2, sameFloor = Math.abs((p.y+p.h) - gY) < 42;
+    ctx.textAlign='center';
     if(roomEvent.type==='shop'){
-      ctx.fillStyle = roomEvent.b1 ? '#334155' : '#10b981';
-      ctx.fillRect(roomEvent.x1-16, roomEvent.y, 32, 52);
-      ctx.fillStyle='#fff'; ctx.fillText(roomEvent.b1?'КУПЛЕНО':`❤️ ${roomEvent.hCost}💎`, roomEvent.x1, roomEvent.y-8);
-
-      ctx.fillStyle = roomEvent.b2 ? '#334155' : '#38bdf8';
-      ctx.fillRect(roomEvent.x2-16, roomEvent.y, 32, 52);
-      ctx.fillStyle='#fff'; ctx.fillText(roomEvent.b2?'КУПЛЕНО':`⚡ ${roomEvent.pCost}💎`, roomEvent.x2, roomEvent.y-8);
+      [
+        {x:roomEvent.x1, bought:roomEvent.b1, col:'#10b981', glow:'rgba(16,185,129,0.22)', icon:'❤️', lbl:`+45 HP (${roomEvent.hCost}💎)`},
+        {x:roomEvent.x2, bought:roomEvent.b2, col:'#38bdf8', glow:'rgba(56,189,248,0.22)', icon:'⚡', lbl:`МОДУЛЬ (${roomEvent.pCost}💎)`}
+      ].forEach(kiosk=>{
+        let near = sameFloor && !kiosk.bought && Math.abs(px-kiosk.x)<38;
+        let bob = Math.sin(tick*0.1)*3;
+        if(!kiosk.bought){
+          ctx.fillStyle=kiosk.glow; ctx.beginPath(); ctx.arc(kiosk.x, roomEvent.y+24, near?38:26, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.fillStyle='#0f172a'; ctx.fillRect(kiosk.x-22, roomEvent.y+44, 44, 8);
+        ctx.fillStyle=kiosk.bought?'#334155':kiosk.col; ctx.fillRect(kiosk.x-20, roomEvent.y+2, 40, 4);
+        ctx.strokeStyle=kiosk.bought?'#475569':kiosk.col; ctx.lineWidth=2;
+        ctx.strokeRect(kiosk.x-18, roomEvent.y+6, 36, 38);
+        ctx.font='18px sans-serif'; ctx.fillText(kiosk.bought?'✔️':kiosk.icon, kiosk.x, roomEvent.y+28+bob);
+        ctx.font='bold 10.5px sans-serif'; ctx.fillStyle=kiosk.bought?'#64748b':'#fff';
+        ctx.fillText(kiosk.bought?'КУПЛЕНО':kiosk.lbl, kiosk.x, roomEvent.y-8);
+        if(near){ctx.fillStyle='#fbbf24'; ctx.fillText('▲ ПРЫГНИ', kiosk.x, roomEvent.y-22);}
+      });
     } else if(roomEvent.type==='altar'){
-      ctx.fillStyle = roomEvent.used ? '#4c1d95' : '#a855f7';
-      ctx.fillRect(roomEvent.x-14, roomEvent.y, 28, 56);
-      ctx.fillStyle='#e879f9'; ctx.fillText(roomEvent.used?'АКТИВЕН':'⚠️ ПРЫГНИ У АЛТАРЯ (+30%💎)', roomEvent.x, roomEvent.y-10);
+      let near = sameFloor && !roomEvent.used && Math.abs(px-roomEvent.x)<40;
+      let bob = Math.sin(tick*0.12)*4;
+      ctx.fillStyle=roomEvent.used?'rgba(168,85,247,0.32)':'rgba(168,85,247,0.16)';
+      ctx.beginPath(); ctx.arc(roomEvent.x, roomEvent.y+26, near?42:28, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle='#0f172a'; ctx.fillRect(roomEvent.x-22, roomEvent.y+48, 44, 8);
+      ctx.fillStyle='#1e1b4b'; ctx.fillRect(roomEvent.x-15, roomEvent.y+12, 30, 36);
+      ctx.strokeStyle='#a855f7'; ctx.lineWidth=2; ctx.strokeRect(roomEvent.x-15, roomEvent.y+12, 30, 36);
+      ctx.fillStyle=roomEvent.used?'#f0abfc':'#c084fc';
+      ctx.fillRect(roomEvent.x-3, roomEvent.y+18, 6, 24);
+      ctx.save(); ctx.translate(roomEvent.x, roomEvent.y-3+bob); ctx.rotate(tick*0.05);
+      ctx.strokeStyle='#e879f9'; ctx.lineWidth=2; ctx.strokeRect(-7,-7,14,14); ctx.restore();
+      ctx.font='bold 10.5px sans-serif'; ctx.fillStyle='#e879f9';
+      ctx.fillText(roomEvent.used?'АЛТАРЬ АКТИВЕН (+30%💎)':'⚠️ АЛТАРЬ (+30%💎)', roomEvent.x, roomEvent.y-18);
+      if(near){ctx.fillStyle='#fbbf24'; ctx.fillText('▲ ПРЫГНИ ДЛЯ АКТИВАЦИИ', roomEvent.x, roomEvent.y-32);}
     }
   }
 
@@ -831,7 +857,6 @@ function draw(){
     }
     ctx.restore();
   }
-
   drops.forEach(d=>{
     ctx.fillStyle='#fbbf24'; ctx.beginPath();
     ctx.moveTo(d.x,d.y-7); ctx.lineTo(d.x+5,d.y); ctx.lineTo(d.x,d.y+7); ctx.lineTo(d.x-5,d.y); ctx.fill();
@@ -944,7 +969,7 @@ function draw(){
   ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
   texts.forEach(t=>{ctx.fillStyle=t.col; ctx.fillText(t.txt,t.x,t.y);});
 
-    ctx.restore();
+  ctx.restore();
 }
 
 let lastFrameT = 0, simAccum = 0;
@@ -953,7 +978,7 @@ function loop(now){
   let dt = Math.min(100, now - lastFrameT);
   lastFrameT = now;
   simAccum += dt;
-  const STEP = 1000 / 60;
+  const STEP = 1000 / 55;
   while(simAccum >= STEP){
     update();
     simAccum -= STEP;
@@ -961,7 +986,6 @@ function loop(now){
   draw();
   requestAnimationFrame(loop);
 }
-
 function updateHud(){
   document.getElementById('hpBar').style.width = (p.hp/p.maxHp*100)+'%';
   document.getElementById('hpTxt').innerText = Math.ceil(p.hp);
