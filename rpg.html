@@ -176,24 +176,16 @@ ${customTxt}
 3. Если HP героя упало до 0 или ниже, красиво опиши гибель или плен героя и предложи начать новую историю в "choices".`;
 }
 
-function rollD20(actionText){
+function rollD20(){
   let raw = 1 + Math.floor(Math.random()*20);
-  let a = actionText.toLowerCase();
-  let statKey = 'cha', statName = 'Харизма';
-  if(/удар|атак|меч|топор|сил|слом|выби|руби|стрел|бой|драк|толк/.test(a)){statKey='str'; statName='Сила';}
-  else if(/уклон|прыг|взлом|крад|скрыт|ловк|бег|убеж|воров|перекат|акробат/.test(a)){statKey='agi'; statName='Ловкость';}
-  else if(/маг|заклин|хак|взлома|изуч|осмотр|поиск|знан|анализ|интел|техн|расшифр/.test(a)){statKey='int'; statName='Интеллект';}
-
-  let bonus = rpg.stats[statKey] || 0;
-  let total = raw===1 ? 1 : (raw===20 ? 20 + bonus : raw + bonus);
-  return {raw, bonus, total, statName};
+  return {raw};
 }
 
 function showDiceAnim(d){
   const pop = document.getElementById('dicePop');
   const num = document.getElementById('diceNum');
   const res = document.getElementById('diceRes');
-  document.getElementById('diceLbl').innerText = `d20 + ${d.statName} (${d.bonus>=0?'+'+d.bonus:d.bonus})`;
+  document.getElementById('diceLbl').innerText = 'ПРОВЕРКА d20';
   pop.style.display = 'block';
   let ticks = 0;
   let iv = setInterval(()=>{
@@ -201,12 +193,12 @@ function showDiceAnim(d){
     num.innerText = 1 + Math.floor(Math.random()*20);
     if(ticks>=9){
       clearInterval(iv);
-      num.innerText = d.raw===20 ? '20!' : (d.raw===1 ? '1' : d.total);
+      num.innerText = d.raw;
       if(d.raw===20){num.style.color='#34d399'; res.style.color='#34d399'; res.innerText='КРИТИЧЕСКИЙ УСПЕХ!';}
       else if(d.raw===1){num.style.color='#f43f5e'; res.style.color='#f43f5e'; res.innerText='КРИТИЧЕСКИЙ ПРОВАЛ!';}
-      else if(d.total>=14){num.style.color='#38bdf8'; res.style.color='#38bdf8'; res.innerText=`УСПЕХ (${d.raw}+${d.bonus})`;}
-      else if(d.total>=7){num.style.color='#fbbf24'; res.style.color='#fbbf24'; res.innerText=`С ТРУДОМ (${d.raw}+${d.bonus})`;}
-      else{num.style.color='#fb7185'; res.style.color='#fb7185'; res.innerText=`ПРОВАЛ (${d.raw}+${d.bonus})`;}
+      else if(d.raw>=15){num.style.color='#38bdf8'; res.style.color='#38bdf8'; res.innerText='ОТЛИЧНЫЙ БРОСОК!';}
+      else if(d.raw>=8){num.style.color='#fbbf24'; res.style.color='#fbbf24'; res.innerText='СРЕДНИЙ БРОСОК';}
+      else{num.style.color='#fb7185'; res.style.color='#fb7185'; res.innerText='СЛАБЫЙ БРОСОК';}
       setTimeout(()=>{pop.style.display='none';}, 1150);
     }
   }, 45);
