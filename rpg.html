@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Хроники Бездны — AI НРИ</title>
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:radial-gradient(circle at 50% -10%,#1e1b4b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .top-bar{background:rgba(15,23,42,0.88);backdrop-filter:blur(12px);border-bottom:1px solid rgba(168,85,247,0.3);padding:8px 12px;display:flex;flex-direction:column;gap:6px;z-index:20;flex-shrink:0}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .icon-btn{background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.25);color:#fff;padding:5px 9px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer}
+  .pill{background:rgba(2,6,23,0.8);border:1px solid rgba(148,163,184,0.18);padding:4px 9px;border-radius:9px;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar-box{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800}
+  .track{flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden}
+  .fill-hp{height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#fb7185);transition:.25s}
+  .fill-en{height:100%;width:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:.25s}
+  .drawer{background:rgba(15,23,42,0.96);border-bottom:1px solid rgba(56,189,248,0.25);padding:10px 12px;display:none;flex-direction:column;gap:8px;font-size:11.5px;z-index:19}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+  .stat-cell{background:#090e1c;border:1px solid rgba(148,163,184,0.15);border-radius:8px;padding:5px 2px}
+  .inv-list{display:flex;flex-wrap:wrap;gap:5px}
+  .inv-tag{background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.35);color:#e0f2fe;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700}
+  .chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .msg{max-width:92%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.45;word-wrap:break-word;animation:fadeIn .2s ease}
+  .msg.gm{align-self:flex-start;background:linear-gradient(180deg,rgba(30,41,59,0.85),rgba(15,23,42,0.95));border:1px solid rgba(168,85,247,0.3);color:#f1f5f9;border-bottom-left-radius:4px}
+  .msg.usr{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-bottom-right-radius:4px;font-weight:600}
+  .msg.sys{align-self:center;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:11.5px;font-weight:700;text-align:center;padding:6px 12px;border-radius:10px}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .bottom-box{background:rgba(9,13,22,0.95);border-top:1px solid rgba(148,163,184,0.15);padding:8px 10px 12px;display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+  .choices{display:flex;flex-direction:column;gap:5px}
+  .ch-btn{background:rgba(30,41,59,0.85);border:1px solid rgba(168,85,247,0.35);color:#e2e8f0;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;text-align:left;cursor:pointer;transition:.12s}
+  .ch-btn:active:not(:disabled){transform:scale(0.98);background:rgba(168,85,247,0.25)}
+  .ch-btn:disabled{opacity:.45;cursor:not-allowed}
+  .inp-row{display:flex;gap:6px}
+  .inp{flex:1;background:#1e293b;border:1px solid rgba(148,163,184,0.25);border-radius:11px;padding:9px 11px;color:#fff;font-size:13px;outline:none}
+  .inp:focus{border-color:#a855f7}
+  .send-btn{background:linear-gradient(135deg,#a855f7,#ec4899);border:none;border-radius:11px;padding:0 15px;color:#fff;font-weight:900;font-size:15px;cursor:pointer}
+  .send-btn:disabled{opacity:.45}
+  .modal{position:fixed;inset:0;background:rgba(3,5,10,0.92);backdrop-filter:blur(10px);z-index:50;display:flex;justify-content:center;align-items:center;padding:12px}
+  .panel{background:linear-gradient(180deg,#131c33,#090e1c);border:1px solid rgba(168,85,247,0.4);border-radius:20px;padding:14px;width:100%;max-width:450px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);max-height:94dvh;overflow-y:auto}
+  h2{font-size:19px;font-weight:900;background:linear-gradient(135deg,#c084fc,#38bdf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px}
+  .sub{font-size:11px;color:#94a3b8;margin-bottom:9px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+  .sel-card{background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.2);border-radius:11px;padding:8px;text-align:left;cursor:pointer;font-size:10.5px;transition:.12s}
+  .sel-card.act{border-color:#c084fc;background:linear-gradient(180deg,rgba(168,85,247,0.25),rgba(15,23,42,0.95));box-shadow:0 0 12px rgba(168,85,247,0.25)}
+  .lore-box{width:100%;background:#090e1c;border:1px solid rgba(56,189,248,0.35);border-radius:11px;padding:8px 10px;color:#f8fafc;font-size:12px;resize:none;outline:none;margin-bottom:9px;line-height:1.35}
+  .lore-box:focus{border-color:#c084fc}
+  .btn-play{width:100%;padding:11px;border:none;border-radius:12px;font-weight:900;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#a855f7,#6366f1,#ec4899);color:#fff;margin-top:4px}
+  .dice-pop{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%) scale(0.8);background:rgba(15,23,42,0.96);border:2px solid #fbbf24;border-radius:20px;padding:16px 24px;text-align:center;z-index:60;display:none;box-shadow:0 0 40px rgba(251,191,36,0.45);pointer-events:none}
+  .dice-num{font-size:38px;font-weight:900;color:#fbbf24;line-height:1.1}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-row">
+    <button class="icon-btn" onclick="goHub()">🏠 Хаб</button>
+    <div class="pill" style="color:#fbbf24">💰 <span id="goldTxt">20</span></div>
+    <div class="pill" style="color:#c084fc">Ход <span id="turnTxt">1</span></div>
+    <button class="icon-btn" onclick="toggleBag()">🎒 Герой</button>
+    <button class="icon-btn" onclick="openSetup()">🔄</button>
+  </div>
+  <div class="bars">
+    <div class="bar-box"><span style="color:#fb7185">❤️</span><div class="track"><div class="fill-hp" id="hpBar"></div></div><span id="hpTxt">100</span></div>
+    <div class="bar-box"><span style="color:#38bdf8">⚡</span><div class="track"><div class="fill-en" id="enBar"></div></div><span id="enTxt">50</span></div>
+  </div>
+</div>
+
+<div class="drawer" id="bagDrawer">
+  <div style="font-weight:800;color:#c084fc;font-size:11px" id="roleTitle">КЛАСС ГЕРОЯ</div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div style="font-weight:800;color:#94a3b8;font-size:11px">🎒 РЮКЗАК И СНАРЯЖЕНИЕ:</div>
+  <div class="inv-list" id="invList"></div>
+</div>
+
+<div class="chat" id="chatBox"></div>
+
+<div class="bottom-box" id="bottomBox">
+  <div class="choices" id="choicesBox"></div>
+  <div class="inp-row">
+    <input class="inp" id="actInp" placeholder="Напиши своё действие (например: осмотреть комнату)..." maxlength="240" onkeydown="if(event.key==='Enter')sendCustom()">
+    <button class="send-btn" id="sendBtn" onclick="sendCustom()">➤</button>
+  </div>
+</div>
+
+<div class="dice-pop" id="dicePop">
+  <div style="font-size:11px;color:#94a3b8;font-weight:800" id="diceLbl">БРОСОК d20</div>
+  <div class="dice-num" id="diceNum">20</div>
+  <div style="font-size:12px;font-weight:800;margin-top:2px" id="diceRes">КРИТИЧЕСКИЙ УСПЕХ!</div>
+</div>
+
+<div class="modal" id="setupModal">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <button class="icon-btn" onclick="goHub()">🏠 В Хаб</button>
+      <span style="font-size:11px;color:#34d399;font-weight:800">AI Мастер: Gemini 2.5</span>
+    </div>
+    <h2>🎲 ХРОНИКИ БЕЗДНЫ</h2>
+    <div class="sub">Опиши свой мир или выбери готовый сеттинг + класс героя:</div>
+    <div style="text-align:left;font-size:11px;font-weight:800;color:#c084fc;margin-bottom:4px">1. ОСНОВА МИРА:</div>
+    <div class="grid2" id="worldGrid"></div>
+    <div style="text-align:left;font-size:11px;font-weight:800;color:#f472b6;margin-bottom:4px">2. ПОДРОБНЫЙ ЛОР И ИМЯ ГЕРОЯ (по желанию):</div>
+    <textarea class="lore-box" id="customLore" rows="3" maxlength="600" placeholder="Опиши мир, эпоху, законы магии/технологий, имя героя и с чего начинается сюжет..."></textarea>
+    <div style="text-align:left;font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:4px">3. КЛАСС (Мастер адаптирует под мир):</div>
+    <div class="grid2" id="classGrid"></div>
+    <button class="btn-play" onclick="startNewGame()">✨ НАЧАТЬ ПРИКЛЮЧЕНИЕ</button>
+    <button class="btn-play" id="contBtn" style="display:none;background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="resumeGame()">▶️ Продолжить текущую партию</button>
+  </div>
+</div>
+<script>
+const WORKER_URL = "https://workers.dev";
+
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if(tg){
+  tg.ready(); tg.expand();
+  if(tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  if(tg.setHeaderColor) tg.setHeaderColor('#03050a');
+  if(tg.setBackgroundColor) tg.setBackgroundColor('#03050a');
+}
+
+const WORLDS=[
+  {k:'fantasy',icon:'🐉',n:'Тёмное Фэнтези',d:'Проклятые замки, древние руины, ордены магов и чудовища Бездны'},
+  {k:'cyber',icon:'🌆',n:'Неон-Киберпанк',d:'Мегаполис 2099, корпорации, нейросети, импланты и уличные банды'},
+  {k:'space',icon:'🚀',n:'Глубокий Космос',d:'Заброшенные станции, ксеноморфы, гиперпрыжки и пираты фронтира'},
+  {k:'postapoc',icon:'🧟',n:'Постапокалипсис',d:'Руины цивилизации, аномалии, мутанты, бункеры и рейдеры пустошей'}
+];
+
+const CLASSES=[
+  {k:'warrior',icon:'⚔️',n:'Воин',d:'Мастер оружия и тактики боя',hp:115,en:45,str:4,agi:2,int:1,cha:2},
+  {k:'mage',icon:'🔮',n:'Маг',d:'Повелитель тайных сил и знаний',hp:85,en:85,str:1,agi:2,int:5,cha:2},
+  {k:'barbarian',icon:'🪓',n:'Варвар',d:'Неудержимая ярость и живучесть',hp:135,en:40,str:5,agi:2,int:1,cha:1},
+  {k:'rogue',icon:'🗡️',n:'Плут',d:'Скрытность, взлом и критический удар',hp:95,en:60,str:2,agi:5,int:2,cha:2},
+  {k:'bard',icon:'🪕',n:'Бард',d:'Вдохновение, хитрость и магия слова',hp:95,en:70,str:1,agi:3,int:2,cha:5},
+  {k:'monk',icon:'🥋',n:'Монах',d:'Гармония духа, акробатика и рукопашный бой',hp:105,en:70,str:2,agi:4,int:2,cha:2},
+  {k:'ranger',icon:'🏹',n:'Следопыт',d:'Выживание, меткость и знание троп',hp:105,en:55,str:2,agi:4,int:3,cha:1},
+  {k:'paladin',icon:'🛡️',n:'Паладин',d:'Священная клятва, стойкость и защита',hp:120,en:60,str:3,agi:1,int:2,cha:4}
+];
+
+let selWorld='fantasy', selClass='warrior';
+let rpg={active:false,world:'',lore:'',cls:'',roleTitle:'',hp:100,maxHp:100,en:50,maxEn:50,gold:20,turn:1,stats:{str:2,agi:2,int:2,cha:2},inv:[],history:[],choices:[]};
+
+function sv(){localStorage.setItem('cyberRpgSave',JSON.stringify(rpg));}
+function ld(){
+  try{
+    let d=localStorage.getItem('cyberRpgSave');
+    if(d){let p=JSON.parse(d); if(p && p.active) rpg=p;}
+  }catch(e){}
+}
+function buildSystemPrompt(){
+  let wObj = WORLDS.find(w=>w.k===rpg.world) || WORLDS[0];
+  let cObj = CLASSES.find(c=>c.k===rpg.cls) || CLASSES[0];
+  let customTxt = rpg.lore ? `ПОДРОБНЫЙ ЛОР И ЗАВЯЗКА ОТ ИГРОКА: "${rpg.lore}".` : `Базовый сеттинг: ${wObj.n} (${wObj.d}).`;
+
+  return `Ты — талантливый, атмосферный Гейм-Мастер настольной ролевой игры (НРИ) на русском языке.
+${customTxt}
+Базовый архетип героя игрока: ${cObj.n} (${cObj.d}).
+ВАЖНОЕ ПРАВИЛО АДАПТАЦИИ: Обязательно органично адаптируй класс "${cObj.n}" и его стартовое снаряжение под выбранный мир! Например: Бард в киберпанке — это уличный нетраннер-диджей или медиа-хакер; Маг в космосе — псионик или квантовый инженер; Монах в постапокалипсисе — адепт пустошей; Паладин — храмовник корпорации или ордена. Придумай крутое название адаптированного класса для поля "roleTitle" (например: "Хроно-Маг", "Уличный Самурай", "Пси-Монах") и выдай 2-3 стартовых предмета в "inv" на 1-м ходе.
+
+Отвечай СТРОГО валидным JSON без markdown-обёрток со следующей структурой:
+{
+  "text": "Художественное описание сцены и последствий действия игрока (3-5 емких, увлекательных предложений).",
+  "roleTitle": "Адаптированное название класса героя под этот сеттинг",
+  "hpDelta": 0,
+  "enDelta": 0,
+  "goldDelta": 0,
+  "addItems": [],
+  "removeItems": [],
+  "choices": ["Вариант действия 1", "Вариант действия 2", "Вариант действия 3"]
+}
+
+Правила ведения игры:
+1. Учитывай результат броска кубика d20, который передаёт система: 1-5 — провал с осложнением (потеря HP/энергии или проблема), 6-13 — частичный успех с ценой, 14-19 — уверенный успех, 20 — триумфальный критический успех.
+2. Не затягивай экспозицию: сразу создавай живые ситуации, диалоги, тайны, торговлю или динамичные сражения.
+3. Если HP героя упало до 0 или ниже, красиво опиши гибель или плен героя и предложи начать новую историю в "choices".`;
+}
+
+function rollD20(actionText){
+  let raw = 1 + Math.floor(Math.random()*20);
+  let a = actionText.toLowerCase();
+  let statKey = 'cha', statName = 'Харизма';
+  if(/удар|атак|меч|топор|сил|слом|выби|руби|стрел|бой|драк|толк/.test(a)){statKey='str'; statName='Сила';}
+  else if(/уклон|прыг|взлом|крад|скрыт|ловк|бег|убеж|воров|перекат|акробат/.test(a)){statKey='agi'; statName='Ловкость';}
+  else if(/маг|заклин|хак|взлома|изуч|осмотр|поиск|знан|анализ|интел|техн|расшифр/.test(a)){statKey='int'; statName='Интеллект';}
+
+  let bonus = rpg.stats[statKey] || 0;
+  let total = raw===1 ? 1 : (raw===20 ? 20 + bonus : raw + bonus);
+  return {raw, bonus, total, statName};
+}
+
+function showDiceAnim(d){
+  const pop = document.getElementById('dicePop');
+  const num = document.getElementById('diceNum');
+  const res = document.getElementById('diceRes');
+  document.getElementById('diceLbl').innerText = `d20 + ${d.statName} (${d.bonus>=0?'+'+d.bonus:d.bonus})`;
+  pop.style.display = 'block';
+  let ticks = 0;
+  let iv = setInterval(()=>{
+    ticks++;
+    num.innerText = 1 + Math.floor(Math.random()*20);
+    if(ticks>=9){
+      clearInterval(iv);
+      num.innerText = d.raw===20 ? '20!' : (d.raw===1 ? '1' : d.total);
+      if(d.raw===20){num.style.color='#34d399'; res.style.color='#34d399'; res.innerText='КРИТИЧЕСКИЙ УСПЕХ!';}
+      else if(d.raw===1){num.style.color='#f43f5e'; res.style.color='#f43f5e'; res.innerText='КРИТИЧЕСКИЙ ПРОВАЛ!';}
+      else if(d.total>=14){num.style.color='#38bdf8'; res.style.color='#38bdf8'; res.innerText=`УСПЕХ (${d.raw}+${d.bonus})`;}
+      else if(d.total>=7){num.style.color='#fbbf24'; res.style.color='#fbbf24'; res.innerText=`С ТРУДОМ (${d.raw}+${d.bonus})`;}
+      else{num.style.color='#fb7185'; res.style.color='#fb7185'; res.innerText=`ПРОВАЛ (${d.raw}+${d.bonus})`;}
+      setTimeout(()=>{pop.style.display='none';}, 1150);
+    }
+  }, 45);
+}
+
+async function askMaster(userMsg, isInit=false){
+  setLoading(true);
+  try{
+    let msgs = [{role:'system', content:buildSystemPrompt()}];
+    let recent = rpg.history.slice(-14);
+    recent.forEach(m=>{
+      if(m.role==='user' || m.role==='assistant') msgs.push({role:m.role, content:m.content});
+    });
+    msgs.push({role:'user', content:userMsg});
+
+    const resp = await fetch(WORKER_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:msgs})
+    });
+    const data = await resp.json();
+    let rawText = data.choices?.[0]?.message?.content || '';
+    rawText = rawText.replace(/```json/gi,'').replace(/```/g,'').trim();
+    let parsed = JSON.parse(rawText);
+
+    if(!isInit) rpg.history.push({role:'user', content:userMsg});
+    rpg.history.push({role:'assistant', content:JSON.stringify(parsed)});
+
+    if(parsed.roleTitle) rpg.roleTitle = parsed.roleTitle;
+    rpg.hp = Math.max(0, Math.min(rpg.maxHp, rpg.hp + (parsed.hpDelta||0)));
+    rpg.en = Math.max(0, Math.min(rpg.maxEn, rpg.en + (parsed.enDelta||0)));
+    rpg.gold = Math.max(0, rpg.gold + (parsed.goldDelta||0));
+
+    if(Array.isArray(parsed.addItems)){
+      parsed.addItems.forEach(it=>{if(it && !rpg.inv.includes(it)) rpg.inv.push(it);});
+    }
+    if(Array.isArray(parsed.removeItems)){
+      rpg.inv = rpg.inv.filter(it=>!parsed.removeItems.includes(it));
+    }
+
+    let notes = [];
+    if(parsed.hpDelta) notes.push(`${parsed.hpDelta>0?'+':''}${parsed.hpDelta} ❤️`);
+    if(parsed.enDelta) notes.push(`${parsed.enDelta>0?'+':''}${parsed.enDelta} ⚡`);
+    if(parsed.goldDelta) notes.push(`${parsed.goldDelta>0?'+':''}${parsed.goldDelta} 💰`);
+    if(parsed.addItems?.length) notes.push(`+🎒 ${parsed.addItems.join(', ')}`);
+    if(notes.length) addChatMsg('sys', notes.join(' · '));
+
+    addChatMsg('gm', parsed.text || 'Мастер задумался...');
+    rpg.choices = Array.isArray(parsed.choices) && parsed.choices.length ? parsed.choices.slice(0,3) : ['Осмотреться вокруг','Идти дальше','Проверить снаряжение'];
+    if(!isInit) rpg.turn++;
+    rpg.active = true;
+    sv(); renderAll();
+  }catch(e){
+    addChatMsg('sys', '⚠️ Сбой связи с Мастером. Попробуй повторить ход.');
+  }
+  setLoading(false);
+}
+function setLoading(isLoad){
+  document.getElementById('sendBtn').disabled = isLoad;
+  document.getElementById('actInp').disabled = isLoad;
+  document.querySelectorAll('.ch-btn').forEach(b=>b.disabled = isLoad);
+  if(isLoad){
+    document.getElementById('choicesBox').innerHTML = `<div style="font-size:12px;color:#c084fc;text-align:center;padding:6px;font-weight:700">🎲 ИИ-Мастер творит сюжет...</div>`;
+  }
+}
+
+function addChatMsg(type, text){
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerText = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderChoices(){
+  const box = document.getElementById('choicesBox');
+  box.innerHTML = (rpg.choices||[]).map((ch,idx)=>
+    `<button class="ch-btn" onclick="pickChoice(${idx})">▸ ${ch}</button>`
+  ).join('');
+}
+
+function renderAll(){
+  document.getElementById('hpBar').style.width = (rpg.hp/rpg.maxHp*100)+'%';
+  document.getElementById('hpTxt').innerText = `${rpg.hp}/${rpg.maxHp}`;
+  document.getElementById('enBar').style.width = (rpg.en/rpg.maxEn*100)+'%';
+  document.getElementById('enTxt').innerText = `${rpg.en}/${rpg.maxEn}`;
+  document.getElementById('goldTxt').innerText = rpg.gold;
+  document.getElementById('turnTxt').innerText = rpg.turn;
+
+  let cObj = CLASSES.find(c=>c.k===rpg.cls) || CLASSES[0];
+  document.getElementById('roleTitle').innerText = `${cObj.icon} ${rpg.roleTitle || cObj.n}`;
+
+  const st = rpg.stats;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-cell"><div style="color:#fb7185;font-weight:800">СИЛ</div><b>+${st.str}</b></div>
+    <div class="stat-cell"><div style="color:#34d399;font-weight:800">ЛОВ</div><b>+${st.agi}</b></div>
+    <div class="stat-cell"><div style="color:#38bdf8;font-weight:800">ИНТ</div><b>+${st.int}</b></div>
+    <div class="stat-cell"><div style="color:#fbbf24;font-weight:800">ХАР</div><b>+${st.cha}</b></div>
+  `;
+
+  document.getElementById('invList').innerHTML = rpg.inv.length
+    ? rpg.inv.map(i=>`<span class="inv-tag">${i}</span>`).join('')
+    : `<span style="color:#64748b;font-size:11px">Рюкзак пуст</span>`;
+
+  renderChoices();
+}
+
+function toggleBag(){
+  const d = document.getElementById('bagDrawer');
+  d.style.display = d.style.display==='flex' ? 'none' : 'flex';
+}
+
+function renderSetup(){
+  document.getElementById('worldGrid').innerHTML = WORLDS.map(w=>
+    `<div class="sel-card ${selWorld===w.k?'act':''}" onclick="selWorld='${w.k}';renderSetup()"><b>${w.icon} ${w.n}</b><div style="color:#94a3b8;margin-top:2px">${w.d}</div></div>`
+  ).join('');
+
+  document.getElementById('classGrid').innerHTML = CLASSES.map(c=>
+    `<div class="sel-card ${selClass===c.k?'act':''}" onclick="selClass='${c.k}';renderSetup()"><b>${c.icon} ${c.n}</b><div style="color:#94a3b8;margin-top:2px">${c.d}</div></div>`
+  ).join('');
+
+  document.getElementById('contBtn').style.display = rpg.active ? 'block' : 'none';
+}
+
+function openSetup(){renderSetup(); document.getElementById('setupModal').style.display='flex';}
+function resumeGame(){
+  document.getElementById('setupModal').style.display='none';
+  document.getElementById('chatBox').innerHTML = '';
+  rpg.history.forEach(m=>{
+    if(m.role==='user') addChatMsg('usr', m.content.replace(/\s*\[Система:.*\]$/,''));
+    else if(m.role==='assistant'){
+      try{let p=JSON.parse(m.content); addChatMsg('gm', p.text);}catch(e){}
+    }
+  });
+  renderAll();
+}
+
+function startNewGame(){
+  let cObj = CLASSES.find(c=>c.k===selClass) || CLASSES[0];
+  let lore = document.getElementById('customLore').value.trim();
+  rpg = {
+    active:true, world:selWorld, lore, cls:selClass, roleTitle:cObj.n,
+    hp:cObj.hp, maxHp:cObj.hp, en:cObj.en, maxEn:cObj.en, gold:25, turn:1,
+    stats:{str:cObj.str, agi:cObj.agi, int:cObj.int, cha:cObj.cha},
+    inv:[], history:[], choices:[]
+  };
+  sv();
+  document.getElementById('setupModal').style.display='none';
+  document.getElementById('chatBox').innerHTML = '';
+  renderAll();
+  askMaster('Начни приключение: опиши мир, адаптируй мой класс и стартовые предметы, создай первую сцену и дай 3 варианта действий.', true);
+}
+
+function handleAction(txt){
+  if(!txt) return;
+  if(rpg.hp<=0){startNewGame(); return;}
+  addChatMsg('usr', txt);
+  let d = rollD20(txt);
+  showDiceAnim(d);
+  let payload = `${txt} [Система: бросок d20 = ${d.raw}, бонус ${d.statName} +${d.bonus}, итог = ${d.total}]`;
+  askMaster(payload, false);
+}
+
+function pickChoice(idx){
+  let txt = rpg.choices[idx];
+  if(txt) handleAction(txt);
+}
+
+function sendCustom(){
+  const inp = document.getElementById('actInp');
+  let txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = '';
+  handleAction(txt);
+}
+
+function goHub(){sv(); window.location.href='index.html';}
+
+ld(); renderSetup();
+</script>
+</body>
+</html>
