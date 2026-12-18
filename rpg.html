@@ -358,9 +358,10 @@ function handleAction(txt){
   if(!txt) return;
   if(rpg.hp<=0){startNewGame(); return;}
   addChatMsg('usr', txt);
-  let d = rollD20(txt);
+  let d = rollD20();
   showDiceAnim(d);
-  let payload = `${txt} [Система: бросок d20 = ${d.raw}, бонус ${d.statName} +${d.bonus}, итог = ${d.total}]`;
+  const st = rpg.stats;
+  let payload = `${txt} [Система: чистый бросок d20 = ${d.raw}; статы героя: Сила +${st.str}, Ловкость +${st.agi}, Интеллект +${st.int}, Харизма +${st.cha} — сам прибавь подходящий по смыслу стат к броску]`;
   askMaster(payload, false);
 }
 
