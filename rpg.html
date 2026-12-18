@@ -257,12 +257,28 @@ async function askMaster(userMsg, isInit=false){
   }
   setLoading(false);
 }
+let cdTimer = null;
 function setLoading(isLoad){
-  document.getElementById('sendBtn').disabled = isLoad;
-  document.getElementById('actInp').disabled = isLoad;
-  document.querySelectorAll('.ch-btn').forEach(b=>b.disabled = isLoad);
+  const btn = document.getElementById('sendBtn');
+  const inp = document.getElementById('actInp');
   if(isLoad){
-    document.getElementById('choicesBox').innerHTML = `<div style="font-size:12px;color:#c084fc;text-align:center;padding:6px;font-weight:700">🎲 ИИ-Мастер творит сюжет...</div>`;
+    if(cdTimer) clearInterval(cdTimer);
+    btn.disabled = true; inp.disabled = true; btn.innerText = '⏳';
+    document.querySelectorAll('.ch-btn').forEach(b=>b.disabled = true);
+    document.getElementById('choicesBox').innerHTML = `<div style="font-size:12px;color:#c084fc;text-align:center;padding:6px;font-weight:700">🎲 ИИ-Мастер пишет главу...</div>`;
+  } else {
+    let sec = 5;
+    btn.innerText = sec + 'с';
+    cdTimer = setInterval(()=>{
+      sec--;
+      if(sec <= 0){
+        clearInterval(cdTimer);
+        btn.disabled = false; inp.disabled = false; btn.innerText = '➤';
+        document.querySelectorAll('.ch-btn').forEach(b=>b.disabled = false);
+      } else {
+        btn.innerText = sec + 'с';
+      }
+    }, 1000);
   }
 }
 
