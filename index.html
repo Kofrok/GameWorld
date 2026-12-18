@@ -140,6 +140,17 @@ function openGame(url){
         `<span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
     }
   }catch(e){}
+   try{
+    let rs=JSON.parse(localStorage.getItem('cyberRpgSlots'));
+    if(rs && Array.isArray(rs.slots)){
+      let activeS = rs.slots.find(s=>s && s.active);
+      if(activeS){
+        document.getElementById('rpgStat').innerHTML =
+          `<span>Герой: <b>${activeS.roleTitle||'Странник'} (LVL ${activeS.lvl||1})</b></span>` +
+          `<span style="color:#c084fc">Ход ${activeS.turn||1}</span>`;
+      }
+    }
+  }catch(e){}
 })();
 </script>
 </body>
