@@ -259,8 +259,8 @@ async function askMaster(userMsg, isInit=false){
     if(!isInit) rpg.turn++;
     rpg.active = true;
     sv(); renderAll();
-  }catch(e){
-    addChatMsg('sys', '⚠️ Сбой связи с Мастером. Попробуй повторить ход.');
+     }catch(e){
+    addChatMsg('sys', '⚠️ Ошибка: ' + (e.message || 'нет ответа'));
   }
   setLoading(false);
 }
