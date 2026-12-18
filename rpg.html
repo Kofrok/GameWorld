@@ -228,6 +228,7 @@ async function askMaster(userMsg, isInit=false){
       body:JSON.stringify({messages:msgs})
     });
     const data = await resp.json();
+    if(data.error) throw new Error(data.error);   
     let rawText = data.choices?.[0]?.message?.content || '';
     rawText = rawText.replace(/```json/gi,'').replace(/```/g,'').trim();
     let parsed = JSON.parse(rawText);
