@@ -4,95 +4,98 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Игровой Центр</title>
-<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async src="https://telegram.org"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-  body{background:radial-gradient(circle at 50% -10%,#1e293b 0%,#090d16 55%,#03050a 100%);color:#f8fafc;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none}
+  body{background:radial-gradient(circle at 50% -10%,#1e293b,#090d16 55%,#03050a);color:#f8fafc;min-height:100dvh;padding:14px;display:flex;justify-content:center}
   .wrap{width:100%;max-width:500px;display:flex;flex-direction:column;gap:12px}
-  .hdr{background:rgba(15,23,42,0.78);backdrop-filter:blur(14px);border:1px solid rgba(148,163,184,0.16);border-radius:18px;padding:16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.55)}
-  .hdr h2{font-size:19px;font-weight:900;letter-spacing:.8px;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .hdr p{font-size:12px;color:#94a3b8;margin-top:4px}
-  .g-card{background:linear-gradient(180deg,rgba(30,41,59,0.75),rgba(15,23,42,0.92));border:1px solid rgba(56,189,248,0.28);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,0.5)}
-  .g-top{display:flex;align-items:center;gap:12px}
-  .g-icon{width:54px;height:54px;border-radius:14px;display:flex;justify-content:center;align-items:center;font-size:27px;flex-shrink:0;background:radial-gradient(circle at 30% 30%,#ff758f,#e94560);box-shadow:0 0 18px rgba(233,69,96,0.4)}
-  .g-info{flex:1;text-align:left}
-  .g-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(16,185,129,0.2);color:#34d399;font-weight:700}
-  .badge.new{background:rgba(56,189,248,0.2);color:#38bdf8}
-  .g-desc{font-size:11.5px;color:#94a3b8;margin-top:3px;line-height:1.35}
-  .g-stat{background:rgba(2,6,23,0.75);border:1px solid rgba(148,163,184,0.12);border-radius:10px;padding:8px 10px;font-size:11px;color:#cbd5e1;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
-  .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);color:#fff;transition:.12s}
-  .play-btn:active{transform:scale(0.97)}
+  .hdr,.g-card,.panel{background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);border-radius:18px;padding:15px}
+  .hdr h2{font-size:19px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center}
+  .prof{margin-top:10px;background:#090e1c;border-radius:12px;padding:10px;border:1px solid rgba(56,189,248,0.25)}
+  .p-top{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px}
+  .xp-bar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin-bottom:8px}
+  .xp-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#a855f7);transition:.3s}
+  .ach-btn{width:100%;padding:8px;border:none;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;font-size:12px;cursor:pointer}
+  .g-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .g-icon{width:50px;height:50px;border-radius:13px;display:flex;justify-content:center;align-items:center;font-size:25px;flex-shrink:0}
+  .g-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.2);color:#38bdf8}
+  .g-desc{font-size:11.5px;color:#94a3b8;margin-top:2px}
+  .g-stat{background:#04070f;border-radius:9px;padding:7px 10px;font-size:11px;display:flex;justify-content:space-between;margin-bottom:10px}
+  .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;color:#fff;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(3,5,10,0.92);z-index:50;display:none;justify-content:center;align-items:center;padding:14px}
+  .panel{width:100%;max-width:460px;max-height:88dvh;display:flex;flex-direction:column;gap:10px;background:#0f172a}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex-shrink:0}
+  .tab{padding:7px 6px;border:none;border-radius:8px;background:#1e293b;color:#94a3b8;font-size:11px;font-weight:800;cursor:pointer;text-align:center}
+  .tab.act{background:#38bdf8;color:#0f172a}
+  .a-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+  .a-item{display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:9px 11px;border-radius:11px;font-size:11.5px;opacity:.45;border:1px solid transparent}
+  .a-item.done{opacity:1;border-color:#fbbf24;background:linear-gradient(90deg,rgba(245,158,11,0.15),#1e293b)}
+  .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:800;z-index:99;box-shadow:0 8px 25px rgba(0,0,0,0.6);display:none;text-align:center}
 </style>
 </head>
 <body>
+<div class="toast" id="toast"></div>
 <div class="wrap">
   <div class="hdr">
     <h2>🎮 ИГРОВАЯ ВСЕЛЕННАЯ</h2>
-    <p>Выберите игру для запуска · Весь прогресс сохраняется</p>
+    <div class="prof">
+      <div class="p-top">
+        <span id="rankTxt" style="color:#38bdf8">🥉 Новичок</span>
+        <span id="xpTxt" style="color:#cbd5e1">0 / 100 XP</span>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <button class="ach-btn" onclick="openAch()">🏆 Достижения (<span id="achCnt">0/0</span>)</button>
+    </div>
   </div>
 
   <div class="g-card">
     <div class="g-top">
-      <div class="g-icon">⏳</div>
-      <div class="g-info">
-        <div class="g-title">Хроно-Сингулярность <span class="badge">v2.0</span></div>
-        <div class="g-desc">Космический кликер с реликвиями, древом навыков, испытаниями Бездны и Двигателем Вечности.</div>
-      </div>
+      <div class="g-icon" style="background:linear-gradient(135deg,#ff758f,#e94560)">⏳</div>
+      <div><div class="g-title">Хроно-Сингулярность <span class="badge">v2.0</span></div><div class="g-desc">Космический кликер с реликвиями, древом навыков и NG+.</div></div>
     </div>
-    <div class="g-stat" id="chronoStat">
-      <span>Прогресс: <b>Новый запуск</b></span>
-      <span style="color:#34d399">Готово к игре</span>
-    </div>
-    <button class="play-btn" onclick="openGame('chrono.html')">🚀 Играть в Хроно-Сингулярность</button>
+    <div class="g-stat" id="chronoStat"><span>Прогресс: <b>Новый запуск</b></span><span style="color:#34d399">Готово</span></div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="openGame('chrono.html')">🚀 Играть</button>
   </div>
 
-  <div class="g-card" style="border-color:rgba(129,140,248,0.35)">
+  <div class="g-card">
     <div class="g-top">
-      <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#38bdf8,#6366f1);box-shadow:0 0 18px rgba(56,189,248,0.4)">🛡️</div>
-      <div class="g-info">
-        <div class="g-title">Кибер-Бастион <span class="badge new">v1.0</span></div>
-        <div class="g-desc">Тактический Tower Defense со слиянием башен, колодой из 15 турелей, сваппером и боссами.</div>
-      </div>
+      <div class="g-icon" style="background:linear-gradient(135deg,#38bdf8,#6366f1)">🛡️</div>
+      <div><div class="g-title">Кибер-Бастион <span class="badge">v1.0</span></div><div class="g-desc">Tower Defense со слиянием башен, колодой и боссами.</div></div>
     </div>
-    <div class="g-stat" id="bastionStat">
-      <span>Рекорд: <b>1 волна</b></span>
-      <span style="color:#38bdf8">0 💠</span>
-    </div>
-    <button class="play-btn" style="background:linear-gradient(135deg,#38bdf8,#6366f1)" onclick="openGame('bastion.html')">🛡️ Играть в Кибер-Бастион</button>
+    <div class="g-stat" id="bastionStat"><span>Рекорд: <b>1 волна</b></span><span style="color:#38bdf8">0 💠</span></div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#38bdf8,#6366f1)" onclick="openGame('bastion.html')">🛡️ Играть</button>
   </div>
 
-  <div class="g-card" style="border-color:rgba(244,63,94,0.35)">
+  <div class="g-card">
     <div class="g-top">
-      <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#38bdf8,#ff007f);box-shadow:0 0 18px rgba(255,0,127,0.35)">🥷</div>
-      <div class="g-info">
-        <div class="g-title">Кибер-Клинок <span class="badge new">v2.0</span></div>
-        <div class="g-desc">Экшн-рогалик в стиле Mr. Autofire: закрытые арены, 4 вида оружия, 6 скинов и авто-атака волнами.</div>
-      </div>
+      <div class="g-icon" style="background:linear-gradient(135deg,#38bdf8,#ff007f)">🥷</div>
+      <div><div class="g-title">Кибер-Клинок <span class="badge">v2.0</span></div><div class="g-desc">Экшн-рогалик: 4 оружия, 6 скинов, квесты и авто-атака.</div></div>
     </div>
-    <div class="g-stat" id="ninjaStat">
-      <span>Рекорд: <b>1 комн.</b></span>
-      <span style="color:#fbbf24">0 💎</span>
-    </div>
-    <button class="play-btn" style="background:linear-gradient(135deg,#f43f5e,#ec4899)" onclick="openGame('ninja.html')">⚔️ Играть в Кибер-Клинок</button>
+    <div class="g-stat" id="ninjaStat"><span>Рекорд: <b>1 комн.</b></span><span style="color:#fbbf24">0 💎</span></div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#f43f5e,#ec4899)" onclick="openGame('ninja.html')">⚔️ Играть</button>
   </div>
 
-   <div class="g-card" style="border-color:rgba(168,85,247,0.4)">
+  <div class="g-card">
     <div class="g-top">
-      <div class="g-icon" style="background:radial-gradient(circle at 30% 30%,#c084fc,#6366f1);box-shadow:0 0 18px rgba(168,85,247,0.4)">🎲</div>
-      <div class="g-info">
-        <div class="g-title">Хроники Бездны <span class="badge new">AI НРИ</span></div>
-        <div class="g-desc">Текстовая ролёвка с живым ИИ-Мастером: свой лор, 8 классов, инвентарь и кубик d20.</div>
-      </div>
+      <div class="g-icon" style="background:linear-gradient(135deg,#c084fc,#6366f1)">🎲</div>
+      <div><div class="g-title">Хроники Бездны <span class="badge">AI НРИ</span></div><div class="g-desc">Ролёвка с ИИ-Мастером: свой лор, 8 классов и кубик d20.</div></div>
     </div>
-    <div class="g-stat" id="rpgStat">
-      <span>Режим: <b>Свободный сюжет</b></span>
-      <span style="color:#c084fc">Gemini 3.5</span>
-    </div>
-    <button class="play-btn" style="background:linear-gradient(135deg,#a855f7,#6366f1)" onclick="openGame('rpg.html')">🎲 Играть в Хроники Бездны</button>
+    <div class="g-stat" id="rpgStat"><span>Режим: <b>Свободный сюжет</b></span><span style="color:#c084fc">Gemini 3.5</span></div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#a855f7,#6366f1)" onclick="openGame('rpg.html')">🎲 Играть</button>
   </div>
 </div>
 
+<div class="modal" id="achModal">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <b style="font-size:16px">🏆 Достижения Вселенной</b>
+      <button class="tab" style="padding:5px 10px" onclick="document.getElementById('achModal').style.display='none'">✕</button>
+    </div>
+    <div class="tabs" id="achTabs"></div>
+    <div class="a-list" id="achList"></div>
+  </div>
+</div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if(tg){
@@ -104,54 +107,156 @@ if(tg){
 
 function openGame(url){
   try{tg?.HapticFeedback?.impactOccurred('medium');}catch(e){}
-  window.location.href = url;
+  window.location.href = url + '?v=' + Date.now();
 }
 
-(function loadPreviews(){
-  const keys=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
-  for(let k of keys){
-    let raw=localStorage.getItem(k);
-    if(raw){
-      try{
-        let p=JSON.parse(raw);
-        if(p && typeof p==='object'){
-          let ngTxt = (p.ng||0)>0 ? ` · <b style="color:#fbbf24">NG+${p.ng}</b>` : '';
-          document.getElementById('chronoStat').innerHTML =
-            `<span>Коллапсы: <b>${p.c||0}</b> · Генезисы: <b>${p.gen||0}</b>${ngTxt}</span>` +
-            `<span style="color:#38bdf8">Двигатель: ${p.eng||0}/5</span>`;
-          break;
-        }
-      }catch(e){}
-    }
+const RANKS=[
+  {xp:0,n:'🥉 Новичок Вселенной'},
+  {xp:100,n:'🥈 Искатель Приключений'},
+  {xp:250,n:'🥇 Кибер-Ветеран'},
+  {xp:450,n:'💎 Мастер Измерений'},
+  {xp:700,n:'👑 Легенда Мультивселенной'},
+  {xp:1000,n:'🌌 Архитектор Реальности'}
+];
+
+let d={chrono:null,bastion:null,ninja:null,rpg:null,rpgMaxLvl:0,rpgMaxTurn:0,rpgAllies:0,rpgItems:0};
+
+(function loadAll(){
+  const cKeys=['clkN15','clkN14','clkN13','clkN12','clkN11','clkN10','clkN9','clkN8','clkN7','clkN6','clkN5','clkN4','clkN3','clkN2','cPro','clkSave'];
+  for(let k of cKeys){
+    try{
+      let p=JSON.parse(localStorage.getItem(k));
+      if(p && typeof p==='object'){
+        d.chrono=p;
+        let ngTxt=(p.ng||0)>0?` · <b style="color:#fbbf24">NG+${p.ng}</b>`:'';
+        document.getElementById('chronoStat').innerHTML=`<span>Коллапсы: <b>${p.c||0}</b> · Генезисы: <b>${p.gen||0}</b>${ngTxt}</span><span style="color:#38bdf8">Двигатель: ${p.eng||0}/5</span>`;
+        break;
+      }
+    }catch(e){}
   }
   try{
     let bs=JSON.parse(localStorage.getItem('cyberBastionSave'));
     if(bs){
-      document.getElementById('bastionStat').innerHTML =
-        `<span>Рекорд: <b>${bs.best||1} волна</b></span>` +
-        `<span style="color:#38bdf8">${bs.cores||0} 💠</span>`;
+      d.bastion=bs;
+      document.getElementById('bastionStat').innerHTML=`<span>Рекорд: <b>${bs.best||1} волна</b></span><span style="color:#38bdf8">${bs.cores||0} 💠</span>`;
     }
   }catch(e){}
   try{
     let ns=JSON.parse(localStorage.getItem('cyberNinjaSave'));
     if(ns){
-      document.getElementById('ninjaStat').innerHTML =
-        `<span>Рекорд: <b>${ns.best||1} комн.</b></span>` +
-        `<span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
+      d.ninja=ns;
+      document.getElementById('ninjaStat').innerHTML=`<span>Рекорд: <b>${ns.best||1} комн.</b></span><span style="color:#fbbf24">${ns.gems||0} 💎</span>`;
     }
   }catch(e){}
-   try{
+  try{
     let rs=JSON.parse(localStorage.getItem('cyberRpgSlots'));
     if(rs && Array.isArray(rs.slots)){
-      let activeS = rs.slots.find(s=>s && s.active);
-      if(activeS){
-        document.getElementById('rpgStat').innerHTML =
-          `<span>Герой: <b>${activeS.roleTitle||'Странник'} (LVL ${activeS.lvl||1})</b></span>` +
-          `<span style="color:#c084fc">Ход ${activeS.turn||1}</span>`;
+      d.rpg=rs.slots;
+      rs.slots.forEach(s=>{
+        if(s && s.active){
+          if((s.lvl||1)>d.rpgMaxLvl) d.rpgMaxLvl=s.lvl||1;
+          if((s.turn||1)>d.rpgMaxTurn) d.rpgMaxTurn=s.turn||1;
+          if(Array.isArray(s.allies) && s.allies.length>d.rpgAllies) d.rpgAllies=s.allies.length;
+          if(Array.isArray(s.inv) && s.inv.length>d.rpgItems) d.rpgItems=s.inv.length;
+        }
+      });
+      let act=rs.slots[rs.curSlot||0];
+      if(!act || !act.active) act=rs.slots.find(s=>s && s.active);
+      if(act){
+        document.getElementById('rpgStat').innerHTML=`<span>Герой: <b>${act.roleTitle||'Странник'} (LVL ${act.lvl||1})</b></span><span style="color:#c084fc">Ход ${act.turn||1}</span>`;
       }
     }
   }catch(e){}
 })();
+
+const ACHS=[
+  {id:'c1',cat:'chrono',n:'⏳ Первый Сдвиг',d:'Совершить 1 Коллапс в Хроно-Сингулярности',xp:30,ok:()=>(d.chrono?.c||0)>=1||(d.chrono?.gen||0)>=1||(d.chrono?.ng||0)>=1},
+  {id:'c2',cat:'chrono',n:'🌀 Повелитель Времени',d:'Накопить 10 Коллапсов',xp:60,ok:()=>(d.chrono?.c||0)>=10||(d.chrono?.gen||0)>=1||(d.chrono?.ng||0)>=1},
+  {id:'c3',cat:'chrono',n:'✨ Искровой Генезис',d:'Провести первый Генезис',xp:80,ok:()=>(d.chrono?.gen||0)>=1||(d.chrono?.ng||0)>=1},
+  {id:'c4',cat:'chrono',n:'⚙️ Двигатель Вечности',d:'Прокачать Двигатель до 5 уровня',xp:100,ok:()=>(d.chrono?.eng||0)>=5||(d.chrono?.ng||0)>=1},
+  {id:'c5',cat:'chrono',n:'♾️ Новая Реальность',d:'Войти в Новую Игру+ (NG+)',xp:120,ok:()=>(d.chrono?.ng||0)>=1},
+
+  {id:'b1',cat:'bastion',n:'🛡️ Новобранец Обороны',d:'Дойти до 5 волны в Кибер-Бастионе',xp:30,ok:()=>(d.bastion?.best||0)>=5},
+  {id:'b2',cat:'bastion',n:'🏰 Неприступная Стена',d:'Дойти до 15 волны в Кибер-Бастионе',xp:60,ok:()=>(d.bastion?.best||0)>=15},
+  {id:'b3',cat:'bastion',n:'⚡ Генерал Бастиона',d:'Дойти до 30 волны в Кибер-Бастионе',xp:100,ok:()=>(d.bastion?.best||0)>=30},
+  {id:'b4',cat:'bastion',n:'💠 Хранитель Ядер',d:'Накопить 150 энерго-ядер 💠',xp:50,ok:()=>(d.bastion?.cores||0)>=150},
+
+  {id:'n1',cat:'ninja',n:'🗡️ Первая Кровь',d:'Победить 25 врагов в Кибер-Клинке',xp:30,ok:()=>(d.ninja?.kills||0)>=25},
+  {id:'n2',cat:'ninja',n:'🥷 Штурм Башни',d:'Дойти до 10 комнаты в Кибер-Клинке',xp:60,ok:()=>(d.ninja?.best||0)>=10},
+  {id:'n3',cat:'ninja',n:'👹 Охотник на Боссов',d:'Победить 200 врагов в Кибер-Клинке',xp:90,ok:()=>(d.ninja?.kills||0)>=200},
+  {id:'n4',cat:'ninja',n:'🪓 Арсенал Мастера',d:'Открыть минимум 2 вида оружия',xp:50,ok:()=>Object.keys(d.ninja?.wpns||{}).length>=2},
+  {id:'n5',cat:'ninja',n:'🎭 Коллекционер Теней',d:'Открыть минимум 3 кибер-скина',xp:80,ok:()=>Object.keys(d.ninja?.skins||{}).length>=3},
+
+  {id:'r1',cat:'rpg',n:'🎲 Первый Шаг в Бездну',d:'Начать приключение в Хрониках Бездны',xp:30,ok:()=>d.rpgMaxLvl>=1},
+  {id:'r2',cat:'rpg',n:'⭐ Закалённый Герой',d:'Достичь 3 уровня персонажа в НРИ',xp:60,ok:()=>d.rpgMaxLvl>=3},
+  {id:'r3',cat:'rpg',n:'🤝 Верное Плечо',d:'Собрать напарника в отряд в НРИ',xp:50,ok:()=>d.rpgAllies>=1},
+  {id:'r4',cat:'rpg',n:'📖 Хроникёр',d:'Сделать 15 ходов в одной кампании НРИ',xp:70,ok:()=>d.rpgMaxTurn>=15},
+
+  {id:'m1',cat:'meta',n:'🌐 Странник Миров',d:'Запустить минимум 3 разные игры центра',xp:50,ok:()=>[d.chrono,d.bastion,d.ninja,d.rpgMaxLvl>0].filter(Boolean).length>=3},
+  {id:'m2',cat:'meta',n:'🌌 Покоритель Вселенной',d:'Иметь прогресс во всех 4 играх центра',xp:120,ok:()=>!!(d.chrono && d.bastion && d.ninja && d.rpgMaxLvl>0)}
+];
+
+let unlockedIds=[], totalXp=0, curTab='all';
+
+function calcProgress(){
+  let seen=[];
+  try{seen=JSON.parse(localStorage.getItem('hubSeenAchs')||'[]');}catch(e){}
+  let newly=[];
+  unlockedIds=[]; totalXp=0;
+
+  ACHS.forEach(a=>{
+    if(a.ok()){
+      unlockedIds.push(a.id);
+      totalXp += a.xp;
+      if(!seen.includes(a.id)){newly.push(a); seen.push(a.id);}
+    }
+  });
+  localStorage.setItem('hubSeenAchs',JSON.stringify(seen));
+
+  let rIdx=0;
+  for(let i=0;i<RANKS.length;i++) if(totalXp>=RANKS[i].xp) rIdx=i;
+  let curR=RANKS[rIdx], nxtR=RANKS[rIdx+1];
+  document.getElementById('rankTxt').innerText = curR.n;
+  if(nxtR){
+    let pct=Math.min(100,Math.round((totalXp-curR.xp)/(nxtR.xp-curR.xp)*100));
+    document.getElementById('xpTxt').innerText = `${totalXp} / ${nxtR.xp} XP`;
+    document.getElementById('xpFill').style.width = pct+'%';
+  } else {
+    document.getElementById('xpTxt').innerText = `${totalXp} XP (МАКС)`;
+    document.getElementById('xpFill').style.width = '100%';
+  }
+  document.getElementById('achCnt').innerText = `${unlockedIds.length}/${ACHS.length}`;
+
+  if(newly.length){
+    const t=document.getElementById('toast');
+    t.innerHTML = `🏆 Новая ачивка: <b>${newly[0].n}</b> (+${newly[0].xp} XP)` + (newly.length>1?` и ещё ${newly.length-1}!`:'');
+    t.style.display='block';
+    setTimeout(()=>{t.style.display='none';},4000);
+  }
+}
+
+const TABS=[
+  {k:'all',n:'Все'},
+  {k:'meta',n:'🌐 Мета'},
+  {k:'chrono',n:'⏳ Кликер'},
+  {k:'bastion',n:'🛡️ Бастион'},
+  {k:'ninja',n:'🥷 Ниндзя'},
+  {k:'rpg',n:'🎲 НРИ'}
+];
+
+function openAch(){renderAch(); document.getElementById('achModal').style.display='flex';}
+function renderAch(){
+  document.getElementById('achTabs').innerHTML = TABS.map(t=>
+    `<button class="tab ${curTab===t.k?'act':''}" onclick="curTab='${t.k}';renderAch()">${t.n}</button>`
+  ).join('');
+  let list = curTab==='all' ? ACHS : ACHS.filter(a=>a.cat===curTab);
+  document.getElementById('achList').innerHTML = list.map(a=>{
+    let done = unlockedIds.includes(a.id);
+    return `<div class="a-item ${done?'done':''}"><div><b>${a.n}</b><div style="color:#94a3b8;font-size:10.5px;margin-top:2px">${a.d}</div></div><b style="color:${done?'#fbbf24':'#64748b'};white-space:nowrap;margin-left:8px">${done?'✔️ +':'+'}${a.xp} XP</b></div>`;
+  }).join('');
+}
+
+calcProgress();
 </script>
 </body>
 </html>
