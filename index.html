@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Игровой Центр</title>
-<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async src="https://telegram.org"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;user-select:none}
   body{background:radial-gradient(circle at 50% -10%,#1e293b,#090d16 55%,#03050a);color:#f8fafc;min-height:100dvh;padding:14px;display:flex;justify-content:center}
@@ -25,8 +25,8 @@
   .play-btn{width:100%;padding:11px;border:none;border-radius:11px;font-size:13px;font-weight:800;color:#fff;cursor:pointer}
   .modal{position:fixed;inset:0;background:rgba(3,5,10,0.92);z-index:50;display:none;justify-content:center;align-items:center;padding:14px}
   .panel{width:100%;max-width:460px;max-height:88dvh;display:flex;flex-direction:column;gap:10px;background:#0f172a}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex-shrink:0}
-  .tab{padding:7px 6px;border:none;border-radius:8px;background:#1e293b;color:#94a3b8;font-size:11px;font-weight:800;cursor:pointer;text-align:center}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;flex-shrink:0}
+  .tab{padding:7px 4px;border:none;border-radius:8px;background:#1e293b;color:#94a3b8;font-size:10.5px;font-weight:800;cursor:pointer;text-align:center}
   .tab.act{background:#38bdf8;color:#0f172a}
   .a-list{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
   .a-item{display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:9px 11px;border-radius:11px;font-size:11.5px;opacity:.45;border:1px solid transparent}
@@ -78,20 +78,20 @@
 
   <div class="g-card">
     <div class="g-top">
-      <div class="g-icon" style="background:linear-gradient(135deg,#c084fc,#6366f1)">🎲</div>
-      <div><div class="g-title">Хроники Бездны <span class="badge">AI НРИ</span></div><div class="g-desc">Ролёвка с ИИ-Мастером: свой лор, 8 классов и кубик d20.</div></div>
-    </div>
-    <div class="g-stat" id="rpgStat"><span>Режим: <b>Свободный сюжет</b></span><span style="color:#c084fc">Gemini 3.5</span></div>
-    <button class="play-btn" style="background:linear-gradient(135deg,#a855f7,#6366f1)" onclick="openGame('rpg.html')">🎲 Играть</button>
-  </div>
-
-   <div class="g-card">
-    <div class="g-top">
       <div class="g-icon" style="background:linear-gradient(135deg,#34d399,#059669)">⚡</div>
       <div><div class="g-title">Протокол: Сила <span class="badge">v1.0</span></div><div class="g-desc">Штурм Мегабашни: поглощай слабых, умножай мощь и бей стражей.</div></div>
     </div>
     <div class="g-stat" id="powerStat"><span>Рекорд: <b>1 этаж</b></span><span style="color:#fbbf24">0 ⚡</span></div>
     <button class="play-btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="openGame('power.html')">⚡ Играть</button>
+  </div>
+
+  <div class="g-card">
+    <div class="g-top">
+      <div class="g-icon" style="background:linear-gradient(135deg,#c084fc,#6366f1)">🎲</div>
+      <div><div class="g-title">Хроники Бездны <span class="badge">AI НРИ</span></div><div class="g-desc">Ролёвка с ИИ-Мастером: свой лор, 8 классов и кубик d20.</div></div>
+    </div>
+    <div class="g-stat" id="rpgStat"><span>Режим: <b>Свободный сюжет</b></span><span style="color:#c084fc">Gemini 3.5</span></div>
+    <button class="play-btn" style="background:linear-gradient(135deg,#a855f7,#6366f1)" onclick="openGame('rpg.html')">🎲 Играть</button>
   </div>
 </div>
 
@@ -121,11 +121,11 @@ function openGame(url){
 
 const RANKS=[
   {xp:0,n:'🥉 Новичок Вселенной'},
-  {xp:100,n:'🥈 Искатель Приключений'},
-  {xp:250,n:'🥇 Кибер-Ветеран'},
-  {xp:450,n:'💎 Мастер Измерений'},
-  {xp:700,n:'👑 Легенда Мультивселенной'},
-  {xp:1000,n:'🌌 Архитектор Реальности'}
+  {xp:120,n:'🥈 Искатель Приключений'},
+  {xp:300,n:'🥇 Кибер-Ветеран'},
+  {xp:550,n:'💎 Мастер Измерений'},
+  {xp:850,n:'👑 Легенда Мультивселенной'},
+  {xp:1200,n:'🌌 Архитектор Реальности'}
 ];
 
 let d={chrono:null,bastion:null,ninja:null,power:null,rpg:null,rpgMaxLvl:0,rpgMaxTurn:0,rpgAllies:0,rpgItems:0};
@@ -158,6 +158,13 @@ let d={chrono:null,bastion:null,ninja:null,power:null,rpg:null,rpgMaxLvl:0,rpgMa
     }
   }catch(e){}
   try{
+    let ps=JSON.parse(localStorage.getItem('cyberPowerSave'));
+    if(ps){
+      d.power=ps;
+      document.getElementById('powerStat').innerHTML=`<span>Рекорд: <b>${ps.best||1} этаж</b></span><span style="color:#fbbf24">${ps.chips||0} ⚡</span>`;
+    }
+  }catch(e){}
+  try{
     let rs=JSON.parse(localStorage.getItem('cyberRpgSlots'));
     if(rs && Array.isArray(rs.slots)){
       d.rpg=rs.slots;
@@ -174,13 +181,6 @@ let d={chrono:null,bastion:null,ninja:null,power:null,rpg:null,rpgMaxLvl:0,rpgMa
       if(act){
         document.getElementById('rpgStat').innerHTML=`<span>Герой: <b>${act.roleTitle||'Странник'} (LVL ${act.lvl||1})</b></span><span style="color:#c084fc">Ход ${act.turn||1}</span>`;
       }
-    }
- }catch(e){}
- try{
-    let ps=JSON.parse(localStorage.getItem('cyberPowerSave'));
-    if(ps){
-      d.power=ps;
-      document.getElementById('powerStat').innerHTML=`<span>Рекорд: <b>${ps.best||1} этаж</b></span><span style="color:#fbbf24">${ps.chips||0} ⚡</span>`;
     }
   }catch(e){}
 })();
@@ -203,18 +203,18 @@ const ACHS=[
   {id:'n4',cat:'ninja',n:'🪓 Арсенал Мастера',d:'Открыть минимум 2 вида оружия',xp:50,ok:()=>Object.keys(d.ninja?.wpns||{}).length>=2},
   {id:'n5',cat:'ninja',n:'🎭 Коллекционер Теней',d:'Открыть минимум 3 кибер-скина',xp:80,ok:()=>Object.keys(d.ninja?.skins||{}).length>=3},
 
-  {id:'r1',cat:'rpg',n:'🎲 Первый Шаг в Бездну',d:'Начать приключение в Хрониках Бездны',xp:30,ok:()=>d.rpgMaxLvl>=1},
-  {id:'r2',cat:'rpg',n:'⭐ Закалённый Герой',d:'Достичь 3 уровня персонажа в НРИ',xp:60,ok:()=>d.rpgMaxLvl>=3},
-  {id:'r3',cat:'rpg',n:'🤝 Верное Плечо',d:'Собрать напарника в отряд в НРИ',xp:50,ok:()=>d.rpgAllies>=1},
-  {id:'r4',cat:'rpg',n:'📖 Хроникёр',d:'Сделать 15 ходов в одной кампании НРИ',xp:70,ok:()=>d.rpgMaxTurn>=15},
-
   {id:'p1',cat:'power',n:'🏢 Первый Сектор',d:'Подняться на 5 этаж Мегабашни',xp:30,ok:()=>(d.power?.best||0)>=5},
   {id:'p2',cat:'power',n:'⚡ Штурмовик Башни',d:'Достичь 15 этажа в Протоколе: Сила',xp:60,ok:()=>(d.power?.best||0)>=15},
   {id:'p3',cat:'power',n:'👑 Повелитель Вершины',d:'Достичь 30 этажа Мегабашни',xp:100,ok:()=>(d.power?.best||0)>=30},
   {id:'p4',cat:'power',n:'🔋 Энерго-Магнат',d:'Накопить 200 энерго-чипов ⚡',xp:50,ok:()=>(d.power?.chips||0)>=200},
 
-  {id:'m1',cat:'meta',n:'🌐 Странник Миров',d:'Запустить минимум 3 разные игры центра',xp:50,ok:()=>[d.chrono,d.bastion,d.ninja,d.rpgMaxLvl>0].filter(Boolean).length>=3},
-  {id:'m2',cat:'meta',n:'🌌 Покоритель Вселенной',d:'Иметь прогресс во всех 4 играх центра',xp:120,ok:()=>!!(d.chrono && d.bastion && d.ninja && d.rpgMaxLvl>0)}
+  {id:'r1',cat:'rpg',n:'🎲 Первый Шаг в Бездну',d:'Начать приключение в Хрониках Бездны',xp:30,ok:()=>d.rpgMaxLvl>=1},
+  {id:'r2',cat:'rpg',n:'⭐ Закалённый Герой',d:'Достичь 3 уровня персонажа в НРИ',xp:60,ok:()=>d.rpgMaxLvl>=3},
+  {id:'r3',cat:'rpg',n:'🤝 Верное Плечо',d:'Собрать напарника в отряд в НРИ',xp:50,ok:()=>d.rpgAllies>=1},
+  {id:'r4',cat:'rpg',n:'📖 Хроникёр',d:'Сделать 15 ходов в одной кампании НРИ',xp:70,ok:()=>d.rpgMaxTurn>=15},
+
+  {id:'m1',cat:'meta',n:'🌐 Странник Миров',d:'Запустить минимум 3 разные игры центра',xp:50,ok:()=>[d.chrono,d.bastion,d.ninja,d.power,d.rpgMaxLvl>0].filter(Boolean).length>=3},
+  {id:'m2',cat:'meta',n:'🌌 Покоритель Вселенной',d:'Иметь прогресс во всех 5 играх центра',xp:140,ok:()=>!!(d.chrono && d.bastion && d.ninja && d.power && d.rpgMaxLvl>0)}
 ];
 
 let unlockedIds=[], totalXp=0, curTab='all';
@@ -262,8 +262,8 @@ const TABS=[
   {k:'chrono',n:'⏳ Кликер'},
   {k:'bastion',n:'🛡️ Бастион'},
   {k:'ninja',n:'🥷 Ниндзя'},
-  {k:'rpg',n:'🎲 НРИ'}
   {k:'power',n:'⚡ Сила'},
+  {k:'rpg',n:'🎲 НРИ'}
 ];
 
 function openAch(){renderAch(); document.getElementById('achModal').style.display='flex';}
