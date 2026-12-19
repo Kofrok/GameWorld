@@ -175,6 +175,13 @@ let d={chrono:null,bastion:null,ninja:null,power:null,rpg:null,rpgMaxLvl:0,rpgMa
         document.getElementById('rpgStat').innerHTML=`<span>Герой: <b>${act.roleTitle||'Странник'} (LVL ${act.lvl||1})</b></span><span style="color:#c084fc">Ход ${act.turn||1}</span>`;
       }
     }
+ }catch(e){}
+ try{
+    let ps=JSON.parse(localStorage.getItem('cyberPowerSave'));
+    if(ps){
+      d.power=ps;
+      document.getElementById('powerStat').innerHTML=`<span>Рекорд: <b>${ps.best||1} этаж</b></span><span style="color:#fbbf24">${ps.chips||0} ⚡</span>`;
+    }
   }catch(e){}
 })();
 
