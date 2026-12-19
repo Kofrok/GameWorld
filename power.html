@@ -493,7 +493,7 @@ function interactCell(c, r, box){
     addText(box.cx, box.cy-15, `-${fmtP(loss)}`, '#c084fc');
     if(pow <= 0){triggerFail(box); return;}
   } else if(cell.type==='trap_div'){
-    let loss = Math.floor((pow - Math.floor(pow/cell.val)) * avMult);
+    let loss = Math.max(1, Math.floor(pow * cell.val * avMult));
     pow -= loss; combo = 0; comboT = 0; shake=8; beep(160,0.18,'sawtooth'); vib('medium');
     addParts(box.cx, box.cy, '#c084fc', 18);
     addText(box.cx, box.cy-15, `-${fmtP(loss)}`, '#c084fc');
