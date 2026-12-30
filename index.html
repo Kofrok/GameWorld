@@ -208,6 +208,16 @@ let d={chrono:null,bastion:null,ninja:null,power:null,miner:{found:0,wins:0,best
     }
   }catch(e){}
   try{
+    let ms=JSON.parse(localStorage.getItem('hubMinerSave'));
+    if(ms){
+      d.miner=Object.assign(d.miner,ms);
+      if(d.miner.found){
+        document.getElementById('secretCard').style.display='block';
+        document.getElementById('minerStat').innerHTML=`<span>Взломано ядер: <b>${d.miner.wins||0}</b></span><span style="color:#34d399">Рекорд: ${d.miner.bestTime?d.miner.bestTime+'с':'—'}</span>`;
+      }
+    }
+  }catch(e){}
+  try{
     let rs=JSON.parse(localStorage.getItem('cyberRpgSlots'));
     if(rs && Array.isArray(rs.slots)){
       d.rpg=rs.slots;
