@@ -488,13 +488,13 @@ function interactCell(c, r, box){
     addText(box.cx, box.cy-15, `×${m.toFixed(2).replace(/\.00$/,'')}`, '#38bdf8');
   } else if(cell.type==='trap_sub'){
     let loss = Math.max(1, Math.floor(cell.val * avMult));
-    pow -= loss; combo = 0; comboT = 0; shake=7; beep(180,0.16,'sawtooth'); vib('medium');
+    pow -= loss; shake=7; beep(180,0.16,'sawtooth'); vib('medium');
     addParts(box.cx, box.cy, '#c084fc', 16);
     addText(box.cx, box.cy-15, `-${fmtP(loss)}`, '#c084fc');
     if(pow <= 0){triggerFail(box); return;}
   } else if(cell.type==='trap_div'){
     let loss = Math.max(1, Math.floor(pow * cell.val * avMult));
-    pow -= loss; combo = 0; comboT = 0; shake=8; beep(160,0.18,'sawtooth'); vib('medium');
+    pow -= loss; shake=8; beep(160,0.18,'sawtooth'); vib('medium');
     addParts(box.cx, box.cy, '#c084fc', 18);
     addText(box.cx, box.cy-15, `-${fmtP(loss)}`, '#c084fc');
     if(pow <= 0){triggerFail(box); return;}
