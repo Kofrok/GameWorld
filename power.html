@@ -354,11 +354,11 @@ function buildFloor(fl){
     let r = Math.random();
     let trapChance = curMut && curMut.k==='quarantine' ? 0.24 : 0.15;
     if(fl>=2 && s < totalSteps-3 && r<trapChance && simPow>=14){
-      if(fl>=8 && Math.random()<0.3){
-        seq.push({type:'trap_div', val:0.25, label:'-25%', hidden:false, locked:false});
-        simPow = Math.max(2, simPow - Math.max(1, Math.floor(simPow * 0.25)));
+      if(fl>=10 && Math.random()<0.25){
+        seq.push({type:'trap_div', val:0.15, label:'-15%', hidden:false, locked:false});
+        simPow = Math.max(2, simPow - Math.max(1, Math.floor(simPow * 0.15)));
       } else {
-        let sub = Math.max(2, Math.floor(simPow * (0.14 + Math.random()*0.12)));
+        let sub = Math.max(2, Math.floor(simPow * (0.10 + Math.random()*0.10)));
         seq.push({type:'trap_sub', val:sub, label:`-${fmtP(sub)}`, hidden:false, locked:false});
         simPow = Math.max(2, simPow - sub);
       }
