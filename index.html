@@ -284,7 +284,15 @@ function calcProgress(){
   unlockedIds=[]; totalXp=0;
 
   ACHS.forEach(a=>{
-    if(a.ok()){
+    if(!a.id.startsWith('m3') && !a.id.startsWith('m4') && a.ok(0)){
+      unlockedIds.push(a.id);
+      totalXp += a.xp;
+      if(!seen.includes(a.id)){newly.push(a); seen.push(a.id);}
+    }
+  });
+  ['m3','m4'].forEach(mid=>{
+    let a=ACHS.find(x=>x.id===mid);
+    if(a && a.ok(unlockedIds.length)){
       unlockedIds.push(a.id);
       totalXp += a.xp;
       if(!seen.includes(a.id)){newly.push(a); seen.push(a.id);}
