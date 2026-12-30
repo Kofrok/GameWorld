@@ -123,7 +123,32 @@
     <div class="a-list" id="achList"></div>
   </div>
 </div>
+
+<div class="modal" id="minerModal">
+  <div class="panel" style="max-width:410px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:15px;color:#34d399">👾 ВЗЛОМ ЯДРА (Кибер-Сапёр)</b>
+      <button class="tab" style="padding:5px 10px" onclick="closeMiner()">✕</button>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button class="tab act" id="md0" onclick="initMiner(7,7,0)">7×7 (7 ☣️)</button>
+      <button class="tab" id="md1" onclick="initMiner(8,11,1)">8×8 (11 ☣️)</button>
+      <button class="tab" id="md2" onclick="initMiner(9,16,2)">9×9 (16 ☣️)</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;background:#04070f;padding:7px 10px;border-radius:10px">
+      <span style="color:#fb7185">☣️ Осталось: <b id="mLeft">7</b></span>
+      <span id="mStatus" style="color:#38bdf8">Готов к взлому</span>
+      <span style="color:#fbbf24">⏱️ <b id="mTime">0</b>с</span>
+    </div>
+    <div class="m-grid" id="mGrid"></div>
+    <div style="display:flex;gap:6px">
+      <button class="play-btn" id="mModeBtn" style="background:#0284c7;padding:9px" onclick="tglMinerMode()">🔍 Режим: Сканировать</button>
+      <button class="play-btn" style="background:#334155;width:auto;padding:9px 14px" onclick="restartMiner()">🔄</button>
+    </div>
+  </div>
+</div>
 <script>
+
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if(tg){
   tg.ready(); tg.expand();
