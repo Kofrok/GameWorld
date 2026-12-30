@@ -340,11 +340,176 @@ function renderAch(){
   let list = curTab==='all' ? ACHS : ACHS.filter(a=>a.cat===curTab);
   document.getElementById('achList').innerHTML = list.map(a=>{
     let done = unlockedIds.includes(a.id);
-    return `<div class="a-item ${done?'done':''}"><div><b>${a.n}</b><div style="color:#94a3b8;font-size:10.5px;margin-top:2px">${a.d}</div></div><b style="color:${done?'#fbbf24':'#64748b'};white-space:nowrap;margin-left:8px">${done?'✔️ +':'+'}${a.xp} XP</b></div>`;
+    let title = (a.sec && !done) ? '❓ [ЗАСЕКРЕЧЕНО]' : a.n;
+    let desc = (a.sec && !done) ? (a.hint || 'Скрытое достижение') : a.d;
+    return `<div class="a-item ${done?'done':''}"><div><b>${title}</b><div style="color:#94a3b8;font-size:10.5px;margin-top:2px">${desc}</div></div><b style="color:${done?'#fbbf24':'#64748b'};white-space:nowrap;margin-left:8px">${done?'✔️ +':'+'}${a.xp} XP</b></div>`;
   }).join('');
+}
+
+let secTaps=0, secTimer=null;
+function tapSecret(){
+  secTaps++;
+  clearTimeout(secTimer);
+  secTimer=setTimeout(()=>{secTaps=0;},1800);
+  if(secTaps>=4 && secTaps<7){
+    try{tg?.HapticFeedback?.impactOccurred('light');}catch(e){}
+    const t=document.getElementById('toast');
+    t.innerText=`🔓 Доступ к ядру: осталось ${7-secTaps}...`;
+    t.style.display='block';
+    setTimeout(()=>{t.style.display='none';},1200);
+  }
+  if(secTaps>=7){
+    secTaps=0;
+    try{tg?.HapticFeedback?.impactOccurred('heavy');}catch(e){}
+    d.miner.found=1;
+    localStorage.setItem('hubMinerSave',JSON.stringify(d.miner));
+    document.getElementById('secretCard').style.display='block';
+    calcProgress();
+    openMiner();
+  }
+}
+
+let mSize=7, mMines=7, mDiff=0, mBoard=[], mState='idle', mFlagMode=false, mSec=0, mIv=null;
+const NUM_COLS=['','#38bdf8','#34d399','#fb7185','#c084fc','#fbbf24','#2dd4bf','#f97316','#e2e8f0'];
+
+function openMiner(){
+  document.getElementById('minerModal').style.display='flex';
+  initMiner(mSize, mMines, mDiff);
+}
+function closeMiner(){
+  clearInterval(mIv);
+  document.getElementById('minerModal').style.display='none';
+  calcProgress();
+}
+function restartMiner(){initMiner(mSize, mMines, mDiff);}
+function tglMinerMode(){
+  mFlagMode=!mFlagMode;
+  const b=document.getElementById('mModeBtn');
+  b.innerText=mFlagMode?'🚩 Режим: Изолировать':'🔍 Режим: Сканировать';
+  b.style.background=mFlagMode?'#d97706':'#0284c7';
+}
+
+function initMiner(sz, mines, diffIdx){
+  clearInterval(mIv);
+  mSize=sz; mMines=mines; mDiff=diffIdx; mState='ready'; mSec=0; mFlagMode=false;
+  document.getElementById('mModeBtn').innerText='🔍 Режим: Сканировать';
+  document.getElementById('mModeBtn').style.background='#0284c7';
+  [0,1,2].forEach(i=>document.getElementById('md'+i).classList.toggle('act',i===diffIdx));
+  document.getElementById('mLeft').innerText=mMines;
+  document.getElementById('mTime').innerText='0';
+  document.getElementById('mStatus').innerText='Тапни по сектору';
+  document.getElementById('mStatus').style.color='#38bdf8';
+
+  mBoard=Array.from({length:sz},()=>Array.from({length:sz},()=>({mine:false,open:false,flag:false,cnt:0})));
+  renderMiner();
+}
+
+function placeMines(safeR, safeC){
+  let placed=0;
+  while(placed<mMines){
+    let r=Math.floor(Math.random()*mSize), c=Math.floor(Math.random()*mSize);
+    if(!mBoard[r][c].mine && (Math.abs(r-safeR)>1 || Math.abs(c-safeC)>1)){
+      mBoard[r][c].mine=true; placed++;
+    }
+  }
+  for(let r=0;r<mSize;r++){
+    for(let c=0;c<mSize;c++){
+      if(mBoard[r][c].mine) continue;
+      let n=0;
+      for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+        let nr=r+dr, nc=c+dc;
+        if(nr>=0&&nr<mSize&&nc>=0&&nc<mSize&&mBoard[nr][nc].mine) n++;
+      }
+      mBoard[r][c].cnt=n;
+    }
+  }
+}
+
+function clickCell(r, c, forceFlag=false){
+  if(mState==='win' || mState==='lose') return;
+  let cell=mBoard[r][c];
+  if(cell.open) return;
+
+  if(forceFlag || mFlagMode){
+    cell.flag=!cell.flag;
+    try{tg?.HapticFeedback?.impactOccurred('light');}catch(e){}
+    let flags=0;
+    mBoard.forEach(row=>row.forEach(cl=>{if(cl.flag)flags++;}));
+    document.getElementById('mLeft').innerText=mMines-flags;
+    renderMiner();
+    return;
+  }
+
+  if(cell.flag) return;
+  if(mState==='ready'){
+    placeMines(r,c);
+    mState='play';
+    document.getElementById('mStatus').innerText='Взлом активен...';
+    mIv=setInterval(()=>{mSec++; document.getElementById('mTime').innerText=mSec;},1000);
+  }
+
+  if(cell.mine){
+    mState='lose'; clearInterval(mIv);
+    mBoard.forEach(row=>row.forEach(cl=>{if(cl.mine)cl.open=true;}));
+    document.getElementById('mStatus').innerText='💥 КОД ЗАРАЖЁН!';
+    document.getElementById('mStatus').style.color='#f43f5e';
+    try{tg?.HapticFeedback?.impactOccurred('heavy');}catch(e){}
+    renderMiner();
+    return;
+  }
+
+  floodOpen(r,c);
+  checkMinerWin();
+  renderMiner();
+}
+
+function floodOpen(r, c){
+  if(r<0||r>=mSize||c<0||c>=mSize) return;
+  let cell=mBoard[r][c];
+  if(cell.open || cell.flag || cell.mine) return;
+  cell.open=true;
+  if(cell.cnt===0){
+    for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) floodOpen(r+dr,c+dc);
+  }
+}
+
+function checkMinerWin(){
+  let closedSafe=0;
+  mBoard.forEach(row=>row.forEach(cl=>{if(!cl.mine && !cl.open) closedSafe++;}));
+  if(closedSafe===0){
+    mState='win'; clearInterval(mIv);
+    mBoard.forEach(row=>row.forEach(cl=>{if(cl.mine)cl.flag=true;}));
+    document.getElementById('mLeft').innerText='0';
+    document.getElementById('mStatus').innerText='✅ ЯДРО ВЗЛОМАНО!';
+    document.getElementById('mStatus').style.color='#34d399';
+    try{tg?.HapticFeedback?.impactOccurred('heavy');}catch(e){}
+
+    d.miner.wins=(d.miner.wins||0)+1;
+    if(!d.miner.bestTime || mSec<d.miner.bestTime) d.miner.bestTime=mSec;
+    localStorage.setItem('hubMinerSave',JSON.stringify(d.miner));
+    document.getElementById('minerStat').innerHTML=`<span>Взломано ядер: <b>${d.miner.wins}</b></span><span style="color:#34d399">Рекорд: ${d.miner.bestTime}с</span>`;
+    calcProgress();
+  }
+}
+
+function renderMiner(){
+  const g=document.getElementById('mGrid');
+  g.style.gridTemplateColumns=`repeat(${mSize},1fr)`;
+  g.innerHTML=mBoard.map((row,r)=>row.map((cl,c)=>{
+    let cls='m-cell', txt='';
+    if(cl.open){
+      cls+=' open';
+      if(cl.mine){cls+=' boom'; txt='☣️';}
+      else if(cl.cnt>0) txt=`<span style="color:${NUM_COLS[cl.cnt]}">${cl.cnt}</span>`;
+    } else if(cl.flag){
+      cls+=' flag'; txt='🚩';
+    }
+    return `<div class="${cls}" onclick="clickCell(${r},${c})" oncontextmenu="event.preventDefault();clickCell(${r},${c},true)">${txt}</div>`;
+  }).join('')).join('');
 }
 
 calcProgress();
 </script>
+
 </body>
 </html>
